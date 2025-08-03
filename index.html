@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gift</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lobster&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Arial', sans-serif;
+      background-color: #111;
+      transition: background 1s;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body.active {
+      background: linear-gradient(to bottom right, #ffe0e6, #ffffff);
+      font-family: 'Lobster', cursive;
+    }
+
+    .container {
+      text-align: center;
+      z-index: 2;
+    }
+
+    .gift-box {
+      width: 150px;
+      height: 150px;
+      background: #ffad33;
+      border-radius: 20px;
+      position: relative;
+      cursor: pointer;
+      margin: 0 auto;
+    }
+
+    .gift-box {
+  animation: shake 1s infinite;
+}
+
+
+    .gift-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 20px;
+      height: 80px;
+      background: #fff;
+      transform: translateX(-50%);
+    }
+
+    .gift-box::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      width: 60px;
+      height: 40px;
+      background: #ff6333;
+      border-radius: 30px 30px 0 0;
+      transform: translateX(-50%);
+    }
+
+    .click-text {
+      margin-top: 15px;
+      font-size: 18px;
+      color: #eee;
+      transition: color 1s, font-family 1s;
+    }
+
+    body.active .click-text {
+      animation: pulse 2s infinite;
+      color: #ff6333;
+      font-size: 20px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(3deg); }
+      50% { transform: rotate(-3deg); }
+      75% { transform: rotate(2deg); }
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .heart {
+      display: none;
+      font-size: 300px;
+      color: red;
+      animation: beat 3s infinite;
+      position: relative;
+    }
+
+    .heart-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff8dc;
+      font-weight: bold;
+      text-align: center;
+      font-size: 22px;
+      line-height: 1.4;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <div class="container">
+    <div class="gift-box" onclick="openGift()"></div>
+    <div class="click-text" id="clickText">Nhấn để mở</div>
+    <div class="heart" id="heart">
+      ❤️
+      <div class="heart-text">
+        Anh Thích Em<br>
+        Hẹn hò với anh nha Lan
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openGift() {
+      // Kích hoạt hiệu ứng bất ngờ
+      document.body.classList.add('active');
+
+      // Ẩn hộp quà & chữ
+      document.querySelector(".gift-box").style.display = "none";
+      document.getElementById("clickText").style.display = "none";
+
+      // Hiện trái tim
+      document.getElementById("heart").style.display = "block";
+
+      // Bắt đầu pháo hoa
+      startFireworks();
+    }
+
+    // PHÁO HOA
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    let particles = [];
+
+    function createFirework() {
+      const x = Math.random() * width;
+      const y = Math.random() * height / 2;
+      const colors = ['#ff6699', '#ffcc00', '#66ccff', '#ff6666', '#cc99ff'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      for (let i = 0; i < 30; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          radius: Math.random() * 3 + 2,
+          color: color,
+          dx: (Math.random() - 0.5) * 6,
+          dy: (Math.random() - 0.5) * 6,
+          life: 100
+        });
+      }
+    }
+
+    function drawFireworks() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach((p, index) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        p.life--;
+        if (p.life <= 0) particles.splice(index, 1);
+      });
+    }
+
+    function startFireworks() {
+      setInterval(createFirework, 600);
+      animate();
+    }
+
+    function animate() {
+      drawFireworks();
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>
